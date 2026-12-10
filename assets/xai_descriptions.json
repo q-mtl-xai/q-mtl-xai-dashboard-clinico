@@ -1,0 +1,104 @@
+{
+  "fig04a_caso_isquemia.png": {
+    "titulo": "Isquemia detectada: caso típico en 12 derivaciones",
+    "descripcion": "ECG 9833 del fold 10 de PTB-XL en formato clínico 3×4 con tira de ritmo en II (10 s, filtrado, 250 Hz). La franja bajo cada derivación es la saliency para la clase predicha: más oscuro = más influyente. Se eligió el caso con la confianza mediana de los VP (no el más llamativo). P(isquemia) = 0.98; umbral 0.56.",
+    "seccion": "Isquemia",
+    "orden": 0
+  },
+  "fig04b_caso_normal.png": {
+    "titulo": "Normal correcto: caso típico en 12 derivaciones",
+    "descripcion": "ECG 18172 del fold 10 de PTB-XL en formato clínico 3×4 con tira de ritmo en II (10 s, filtrado, 250 Hz). La franja bajo cada derivación es la saliency para la clase predicha: más oscuro = más influyente. Se eligió el caso con la confianza mediana de los VN (no el más llamativo). P(isquemia) = 0.02; umbral 0.56. Nota: este ECG «normal típico» tiene calidad de señal intermedia; en el sistema clínico el SQI se abstiene con él (señal no apta), así que aquí se muestra solo para ilustrar el método.",
+    "seccion": "Isquemia",
+    "orden": 1
+  },
+  "fig04c_casos_segmentos.png": {
+    "titulo": "Isquemia: qué parte del ECG pesó en un caso típico",
+    "descripcion": "Mismos ECG de las Fig. 04a y 04b. Para cada parte del ECG (grupo de derivaciones × P, QRS, ST, T): cuánto baja la evidencia del modelo a favor de su decisión si esa parte se reemplaza por la de un latido normal (log-odds). Se nombran solo las partes con al menos 0.25 log-odds. VP: lateral · T (P = 0.47 si fuera normal); inferior · T (P = 0.94 si fuera normal); aVR · T (P = 0.96 si fuera normal). VN: ninguna parte sola cambia la decisión de forma clara (la evidencia está repartida). Nota sobre el caso normal (ECG 18172): este ECG «normal típico» tiene calidad de señal intermedia; en el sistema clínico el SQI se abstiene con él (señal no apta), así que aquí se muestra solo para ilustrar el método.",
+    "seccion": "Isquemia",
+    "orden": 2
+  },
+  "fig11_ablacion_segmentos.png": {
+    "titulo": "Isquemia: qué parte del ECG, al normalizarla, cambia la decisión",
+    "descripcion": "Ablación: cada parte del latido (P, QRS, ST, T) se reemplaza, en todos los latidos, por la misma parte de un latido normal de referencia ajustado a los tiempos de ese ECG, y se mide cuánto baja la evidencia del modelo a favor de la clase que predijo (log-odds; +1 = las probabilidades a favor se dividen por 2.7). (a, b) Por derivación en aciertos de isquemia y de normal. (c) Por grupo de derivaciones en los aciertos de isquemia (IC 95 % por bootstrap); los círculos llevan la parte a la línea de base, que no es neutro (una T plana ya es un signo de isquemia). Lo que más pesa en VP: lateral · T 2.31 (P mediana 0.78); inferior · QRS 0.96 (P mediana 0.95); anterior · QRS 0.44 (P mediana 0.97); P mediana original 0.98.",
+    "seccion": "Isquemia",
+    "orden": 3
+  },
+  "fig13_shapley_segmentos.png": {
+    "titulo": "Isquemia: cuánto aporta cada parte del ECG (Shapley)",
+    "descripcion": "Valores de Shapley de 16 partes del ECG (4 grupos de derivaciones × P, QRS, ST y T): el aporte de cada parte a la evidencia del modelo a favor de la clase que predijo (log-odds), repartiendo con justicia los efectos que se solapan. Referencia: el mismo ECG con todas las partes reemplazadas por un latido normal (P(isquemia) mediana 0.06 en VP y 0.00 en VN). 24 permutaciones por ECG; muestra al azar de aciertos con buena calidad de señal. En aciertos de isquemia lo que más aporta: lateral · T 2.93; inferior · QRS 0.94; anterior · QRS 0.62. Acuerdo con la ablación: Spearman 0.97.",
+    "seccion": "Isquemia",
+    "orden": 4
+  },
+  "fig12_dosis_respuesta.png": {
+    "titulo": "Isquemia: ¿el modelo reacciona a los patrones clásicos?",
+    "descripcion": "Se 'dibuja' cada patrón isquémico, de menor a mayor, en 100 ECG normales bien clasificados y de buena calidad, y se mide la probabilidad de isquemia (mediana y rango intercuartílico). En miembros, el cambio se aplica como un vector en el plano frontal (incluye los cambios recíprocos). El control aplica el mismo desnivel en la onda P, donde no debería importar. Porcentaje de ECG que pasan a isquemia con la dosis máxima: ST elevado inferior 19.0 %; ST elevado anterior 1.0 %; ST deprimido difuso 18.0 %; T invertida V2–V6 97.0 %; Onda Q inferior 76.0 %; Control: desnivel en la P 8.0 %.",
+    "seccion": "Isquemia",
+    "orden": 5
+  },
+  "fig14_plausibilidad.png": {
+    "titulo": "Isquemia: ¿la explicación sigue a la fisiología?",
+    "descripcion": "(a) Caída de la evidencia (log-odds) al normalizar cada grupo de derivaciones completo, en aciertos de isquemia, según la localización del infarto en la etiqueta de PTB-XL (inferior: IMI/ISCI; anterior: AMI/ISCA). (b) Para cada ECG y segmento, correlación entre cuánto se aleja esa parte de lo normal en cada derivación y el efecto de normalizarla; en gris, lo mismo con las derivaciones barajadas. Medianas: QRS 0.22 (nulo 0.00); ST -0.02 (nulo 0.01); T 0.33 (nulo -0.01). (c) Nuestra medición del ST frente a la del programa GE 12SL de PTB-XL+ (r = 0.62; PTB-XL+ no indica en qué punto del ST mide).",
+    "seccion": "Isquemia",
+    "orden": 6
+  },
+  "fig05_derivacion_segmento.png": {
+    "titulo": "Isquemia: dónde mira el modelo (derivación × segmento)",
+    "descripcion": "Importancia (saliency) de cada derivación y segmento del latido, alineando los latidos en el pico R, dividida por la esperable por azar (1 = azar). Los segmentos se delimitan en cada ECG (inicio del QRS, punto J y fin de la T sobre el latido mediano): P antes del QRS, QRS, ST = J a J+80 ms, T = J+80 ms al fin de la T. Ojo: los métodos de gradiente tienden a sobrevalorar el QRS (Wagner 2024); la ablación (Fig. 11) lo comprueba. Las 3 celdas más altas: Isquemia detectada (VP): V2-QRS, III-QRS, aVF-QRS; Normal correcto (VN): V2-QRS, III-QRS, aVF-QRS; PTB externo: isquemia detectada: V2-QRS, aVF-QRS, III-QRS.",
+    "seccion": "Isquemia",
+    "orden": 7
+  },
+  "fig06_errores_isquemia.png": {
+    "titulo": "Isquemia: aciertos y errores",
+    "descripcion": "(a) Probabilidad de isquemia por clase real en el fold 10 de PTB-XL, con el umbral 0.56. (b) Porcentaje de la importancia que cae en los segmentos ST y T. Mediana: VP 34.2 %, FN 34.8 %, VN 38.7 %, FP 33.5 %. VP/VN/FP/FN = verdaderos y falsos positivos/negativos.",
+    "seccion": "Isquemia",
+    "orden": 8
+  },
+  "fig07_latido_promedio_clase.png": {
+    "titulo": "Arritmias: latido promedio e importancia por clase",
+    "descripcion": "Latido promedio (± 1 DE, amplitud normalizada 0–1 como entra al modelo) de los latidos bien clasificados de DS2 y, debajo, la importancia promedio (saliency del ensamble de 3 semillas). Importancia dentro del QRS (−50 a +60 ms): N 39.8 %, S 43.1 %, V 26.6 % (por azar 10.8 %).",
+    "seccion": "Arritmias",
+    "orden": 9
+  },
+  "fig08_forma_vs_ritmo.png": {
+    "titulo": "Arritmias: ¿decide por la forma o por el ritmo?",
+    "descripcion": "(a) Contrafactual: el mismo latido (misma forma) colocado antes o después; eje x = RR previo / RR medio local. La probabilidad de S cruza 0.5 cuando el RR previo cae a 0.72 (N adelantados) y 0.80 (S retrasados) del RR medio local. Bandas: rango intercuartílico. (b) Parte de la decisión atribuida a los 16 rasgos RR (Integrated Gradients conjunto): mediana N 12.6 %, S 36.2 %, V 42.3 %.",
+    "seccion": "Arritmias",
+    "orden": 10
+  },
+  "fig09_confusion_y_clase_F.png": {
+    "titulo": "Arritmias: matriz de confusión en DS2",
+    "descripcion": "(a) Matriz de confusión del ensamble en MIT-BIH DS2 (49680 latidos N/S/V/F anotados; % por fila). (b) Clase predicha para los 388 latidos F anotados: N 373, S 0, V 14, F 1. Por eso F nunca define el resultado principal.",
+    "seccion": "Arritmias",
+    "orden": 11
+  },
+  "fig10_ruido_sqi_xai.png": {
+    "titulo": "Señal mala: el SQI se abstiene; el XAI no detecta errores",
+    "descripcion": "(a) Un ECG normal con ruido muscular real creciente: el mapa XAI se sigue dibujando aunque la señal no sirva. (b) Severidad SQI media y umbral τ = 1.0: abstención de 0.0 % a 24 dB y 100.0 % a -6 dB (ruido muscular). (c) Parecido del mapa con el de la señal limpia (Spearman): cae con el ruido. Por eso el sistema decide primero con el SQI y, si la señal no es apta, no muestra diagnóstico ni mapa. n = 30 ECG.",
+    "seccion": "Calidad de señal",
+    "orden": 12
+  },
+  "fig01_cordura_aleatorizacion.png": {
+    "titulo": "Prueba de cordura: ¿el mapa depende de lo aprendido?",
+    "descripcion": "Correlación de Spearman entre el mapa del modelo entrenado y el del mismo modelo con sus capas reiniciadas en cascada (de la salida a la entrada). Un método fiable pierde el parecido al destruir los pesos. Con todo reiniciado, saliency queda en ρ = 0.01 (isquemia) y 0.03 (arritmias). Bandas: ± 1 DE.",
+    "seccion": "Validación de los métodos",
+    "orden": 13
+  },
+  "fig02_consistencia_semillas.png": {
+    "titulo": "Estabilidad de los mapas entre semillas",
+    "descripcion": "Correlación de Pearson entre mapas de un mismo latido (n = 300, N/S/V bien clasificados de DS2). Mediana entre semillas con saliency: 0.47; SmoothGrad: 0.43. La semilla 42 (la que usaba el sistema hasta el backend v4.2), frente al ensamble: 0.65 (saliency). Desde el backend v4.3 el sistema dibuja el mapa de arritmias con el ensamble de las 3 semillas, que es más estable.",
+    "seccion": "Validación de los métodos",
+    "orden": 14
+  },
+  "fig03_fidelidad_perturbacion.png": {
+    "titulo": "Fidelidad: ¿lo marcado como importante es lo que decide?",
+    "descripcion": "Probabilidad de la clase predicha al alterar progresivamente los puntos más importantes según cada método (interpolación de vecinos + ruido leve), frente a alterar puntos al azar. AOPC (más alto = más fiel): isquemia saliency 0.07 vs azar 0.00; arritmias saliency 0.13 vs azar 0.01.",
+    "seccion": "Validación de los métodos",
+    "orden": 15
+  },
+  "fig15_fidelidad_segmentos.png": {
+    "titulo": "Isquemia: fidelidad de las explicaciones por partes del ECG",
+    "descripcion": "Se normalizan (reemplazo por un latido normal) las 16 partes del ECG en el orden que dicta cada explicación y se sigue la evidencia del modelo a favor de la clase predicha (log-odds; 0 = 50 %; media e IC 95 %). (a) Primero lo más importante: cuanto más rápido cae, mejor (AOPC alto). (b) Primero lo menos importante: cuanto menos cae, mejor (AOPC bajo). Diferencia MoRF − LeRF: saliency 1.37; ablación 3.60; Shapley 3.92; azar -0.10. La ablación y Shapley usan la misma normalización que esta prueba, por lo que parten con ventaja frente a saliency. Mismos ECG que la Fig. 13.",
+    "seccion": "Validación de los métodos",
+    "orden": 16
+  }
+}

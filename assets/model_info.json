@@ -1,0 +1,130 @@
+{
+  "version": "final_2026-12",
+  "modelos": [
+    {
+      "nombre": "Calidad de señal (SQI v2.1)",
+      "funcion": "Decide si la señal sirve antes de diagnosticar; si no sirve, el sistema se abstiene.",
+      "arquitectura": "CNN 1D de 4 bloques (16-32-64-64 filtros, k = 7) con promedio y máximo globales.",
+      "entrada": "Ventanas de 10 s de una derivación, filtradas, a 250 Hz (en mV).",
+      "salida": "Good / Fair / Poor (Buena / Intermedia / Mala).",
+      "regla": "Isquemia: severidad = P(Fair) + 2·P(Poor) en la peor derivación; si es ≥ τ = 1.0, señal no apta. Arritmias: se excluyen los latidos de ventanas Poor; si todas son Poor, señal no apta.",
+      "parametros": 47619,
+      "parametros_texto": "47,619"
+    },
+    {
+      "nombre": "Isquemia (E1)",
+      "funcion": "Clasifica el ECG de 12 derivaciones en Isquemia (ISQ) o Normal (NORM).",
+      "arquitectura": "CNN 1D (32-64-128, k = 5) + BiLSTM de 128 + atención, sobre las 12 derivaciones.",
+      "entrada": "12 derivaciones × 10 s, filtradas (notch 50 Hz + 0.5–40 Hz), a 250 Hz, estandarizadas por derivación.",
+      "salida": "Probabilidad de isquemia; se informa ISQ si es ≥ 0.56 (umbral elegido en validación).",
+      "parametros": 359458,
+      "parametros_texto": "359,458",
+      "metricas": [
+        {
+          "titulo": "Desempeño",
+          "filas": [
+            {
+              "Conjunto": "PTB-XL fold 10 (prueba interna)",
+              "Sensibilidad": 0.798,
+              "Especificidad": 0.929,
+              "VPP": 0.873,
+              "VPN": 0.882
+            },
+            {
+              "Conjunto": "PTB Diagnostic (validación externa)",
+              "Sensibilidad": 0.867,
+              "Especificidad": 0.975,
+              "VPP": 0.994,
+              "VPN": 0.614
+            }
+          ],
+          "nota": "Validación externa: F1 ISQ 0.926 · F1 NORM 0.754."
+        }
+      ]
+    },
+    {
+      "nombre": "Arritmias (C1)",
+      "funcion": "Clasifica cada latido en N, S, V o F (clases AAMI).",
+      "arquitectura": "CNN 1D + BiLSTM + atención sobre el latido (250 muestras) + 16 rasgos de intervalos RR; promedio de 3 semillas.",
+      "entrada": "Una derivación (MLII), 10 s a 5 min, en mV; los latidos se detectan automáticamente.",
+      "salida": "Clase por latido y conteo. Resultado principal: la clase anormal (S o V) más frecuente; si no hay, N.",
+      "parametros": 361541,
+      "parametros_texto": "361,541 × 3",
+      "metricas": [
+        {
+          "titulo": "Desempeño por clase (MIT-BIH, conjunto de prueba)",
+          "filas": [
+            {
+              "Clase": "N (normal)",
+              "Sensibilidad": 0.946,
+              "+P (precisión)": 0.979
+            },
+            {
+              "Clase": "S (supraventricular)",
+              "Sensibilidad": 0.797,
+              "+P (precisión)": 0.56
+            },
+            {
+              "Clase": "V (ventricular)",
+              "Sensibilidad": 0.92,
+              "+P (precisión)": 0.899
+            },
+            {
+              "Clase": "F (fusión)",
+              "Sensibilidad": 0.003,
+              "+P (precisión)": 0.001
+            }
+          ],
+          "nota": "La clase F no es fiable: se cuenta, pero nunca define el resultado principal."
+        }
+      ]
+    }
+  ],
+  "limitaciones": [
+    "Isquemia distingue ISQ vs Normal (infarto y cambios ST-T agrupados); no localiza la lesión ni tipifica el infarto.",
+    "Arritmias usa las clases AAMI N, S, V y F; no incluye la clase Q ni registros con marcapasos.",
+    "La clase F tiene sensibilidad casi nula: aparece solo como advertencia para confirmar visualmente.",
+    "En la validación externa el VPN fue 0.614: un resultado Normal no descarta isquemia.",
+    "Las señales deben estar en mV. Isquemia analiza los primeros 10 s; arritmias, hasta 5 min de MLII.",
+    "El modelo de isquemia reconoce sobre todo la onda T y las ondas Q (infarto establecido o alteración ST-T) y es poco sensible a la elevación aguda del ST: un resultado Normal no descarta un infarto agudo con elevación del ST (nb07, Fig. 12).",
+    "Evaluado en bases públicas (PTB-XL, PTB Diagnostic, MIT-BIH); sin validación clínica prospectiva."
+  ],
+  "xai": {
+    "metodos": [
+      {
+        "tarea": "Isquemia",
+        "metodo": "Explicación por partes del ECG",
+        "como": "Cada parte (4 grupos de derivaciones × onda P, QRS, ST y onda T) se reemplaza por la misma parte de un latido normal de referencia y se mide cuánto cambia la probabilidad de isquemia. Responde: «¿qué pesó más?» y «¿qué P(isquemia) quedaría si esa parte fuera normal?»."
+      },
+      {
+        "tarea": "Isquemia",
+        "metodo": "Mapa de saliencia (franja de colores)",
+        "como": "Gradiente de la salida respecto a cada punto de la señal, promediado en las 12 derivaciones. Ubica en el tiempo; tiende a sobrevalorar el QRS."
+      },
+      {
+        "tarea": "Arritmias",
+        "metodo": "Mapa de saliencia del ensamble de 3 semillas",
+        "como": "Gradiente de la probabilidad de la clase de cada latido, promediado en los 3 modelos."
+      }
+    ],
+    "validacion": [
+      {
+        "Prueba": "Cordura (pesos reiniciados)",
+        "Resultado": "El mapa pierde el parecido: ρ = 0.01 (isquemia) y 0.03 (arritmias)"
+      },
+      {
+        "Prueba": "Fidelidad por partes (MoRF − LeRF)",
+        "Resultado": "Shapley 3.92 · ablación 3.60 · saliency 1.37 · azar −0.10"
+      },
+      {
+        "Prueba": "Lo que más aporta en aciertos de isquemia (Shapley)",
+        "Resultado": "Onda T lateral 2.93 · QRS inferior 0.94 · QRS anterior 0.62 log-odds"
+      },
+      {
+        "Prueba": "Dosis-respuesta (ECG normales que pasan a isquemia)",
+        "Resultado": "T invertida V2–V6 97 % · onda Q inferior 76 % · ST elevado inferior 19 % · ST elevado anterior 1 % · control 8 %"
+      }
+    ],
+    "nota": "Las explicaciones muestran en qué se basó el modelo, no dónde está la lesión. Con señal no apta no se muestran."
+  }
+}
