@@ -1,0 +1,107 @@
+[
+  {
+    "id": "isquemia_normal",
+    "titulo": "Isquemia · ECG normal",
+    "descripcion": "ECG de 12 derivaciones sin isquemia según los cardiólogos.",
+    "archivo": "isquemia_normal.npy",
+    "fs": 500,
+    "tarea": "isquemia",
+    "origen": "PTB-XL, ecg_id 9 (fold 10, conjunto de prueba)",
+    "referencia": "NORM (normal)",
+    "resultado_generacion": {
+      "prediccion": "NORM",
+      "confianza": 0.9854,
+      "sqi": "Good"
+    }
+  },
+  {
+    "id": "isquemia_isquemia",
+    "titulo": "Isquemia · ECG con isquemia",
+    "descripcion": "ECG de 12 derivaciones con infarto o cambios ST-T.",
+    "archivo": "isquemia_isquemia.npy",
+    "fs": 500,
+    "tarea": "isquemia",
+    "origen": "PTB-XL, ecg_id 160 (fold 10, conjunto de prueba)",
+    "referencia": "ISQ (STTC)",
+    "resultado_generacion": {
+      "prediccion": "ISQ",
+      "confianza": 0.9114,
+      "sqi": "Good"
+    }
+  },
+  {
+    "id": "isquemia_dudoso",
+    "titulo": "Isquemia · caso con confianza baja",
+    "descripcion": "Acierta, pero con confianza baja: el sistema avisa que se revise con cuidado.",
+    "archivo": "isquemia_dudoso.npy",
+    "fs": 500,
+    "tarea": "isquemia",
+    "origen": "PTB-XL, ecg_id 210 (fold 10, conjunto de prueba)",
+    "referencia": "ISQ",
+    "resultado_generacion": {
+      "prediccion": "ISQ",
+      "confianza": 0.5882,
+      "sqi": "Fair"
+    }
+  },
+  {
+    "id": "calidad_ruido",
+    "titulo": "Calidad · señal con ruido muscular",
+    "descripcion": "El mismo ECG normal con ruido muscular real a -6 dB. Se espera que el sistema se abstenga.",
+    "archivo": "calidad_ruido.npy",
+    "fs": 500,
+    "tarea": "isquemia",
+    "origen": "PTB-XL ecg_id 9 + ruido muscular NSTDB 'ma' a -6 dB",
+    "referencia": "NORM en la señal original; con este ruido no debería informarse un diagnóstico",
+    "resultado_generacion": {
+      "prediccion": "NO_APTA",
+      "confianza": 0.0,
+      "sqi": "Poor"
+    }
+  },
+  {
+    "id": "arritmia_normal",
+    "titulo": "Arritmias · ritmo con latidos normales",
+    "descripcion": "Un minuto de MLII con solo latidos normales.",
+    "archivo": "arritmia_normal.npy",
+    "fs": 360,
+    "tarea": "arritmia",
+    "origen": "MIT-BIH registro 100, minuto 2 (DS2, conjunto de prueba)",
+    "referencia": "N 74 · S 0 · V 0 · F 0 (anotación MIT-BIH)",
+    "resultado_generacion": {
+      "prediccion": "N",
+      "confianza": 0.9538,
+      "sqi": "Good"
+    }
+  },
+  {
+    "id": "arritmia_ventricular",
+    "titulo": "Arritmias · extrasístoles ventriculares (V)",
+    "descripcion": "Un minuto de MLII con latidos ventriculares prematuros frecuentes.",
+    "archivo": "arritmia_ventricular.npy",
+    "fs": 360,
+    "tarea": "arritmia",
+    "origen": "MIT-BIH registro 233, minuto 1 (DS2, conjunto de prueba)",
+    "referencia": "N 72 · S 2 · V 30 · F 0 (anotación MIT-BIH)",
+    "resultado_generacion": {
+      "prediccion": "V",
+      "confianza": 0.8313,
+      "sqi": "Good"
+    }
+  },
+  {
+    "id": "arritmia_supraventricular",
+    "titulo": "Arritmias · extrasístoles supraventriculares (S)",
+    "descripcion": "Un minuto de MLII con latidos supraventriculares prematuros.",
+    "archivo": "arritmia_supraventricular.npy",
+    "fs": 360,
+    "tarea": "arritmia",
+    "origen": "MIT-BIH registro 232, minuto 1 (DS2, conjunto de prueba)",
+    "referencia": "N 18 · S 39 · V 0 · F 0 (anotación MIT-BIH)",
+    "resultado_generacion": {
+      "prediccion": "S",
+      "confianza": 0.6706,
+      "sqi": "Fair"
+    }
+  }
+]
